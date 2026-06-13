@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ParaSıla · Seyahat Harcama Bölüşümü</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --c-goker:#7cb5ff;
+    --c-emin:#6fdca0;
+    --c-gokhan:#ffb072;
+    --c-ozan:#c4a2ff;
+    --c-kasa:#aeb6cf;
+    --radius:18px;
+    --radius-sm:12px;
+    --maxw:880px;
+    --shadow:0 14px 40px -18px rgba(0,0,0,.65);
+    --t:.28s cubic-bezier(.4,0,.2,1);
+    --font-display:"Space Grotesk", "Inter", system-ui, sans-serif;
+    --font-body:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  [data-theme="dark"]{
+    --bg:#0d0f18;
+    --bg-grad-1:#141a33;
+    --bg-grad-2:#0d0f18;
+    --panel:#161a28;
+    --card:#1a1f30;
+    --card-2:#222740;
+    --border:rgba(255,255,255,.08);
+    --border-strong:rgba(255,255,255,.16);
+    --text:#e9ecf7;
+    --text-dim:#9aa3bd;
+    --text-faint:#697089;
+    --accent:#f4c66a;
+    --accent-ink:#251a05;
+    --pos:#54d99b;
+    --pos-bg:rgba(84,217,155,.14);
+    --neg:#ff7d92;
+    --neg-bg:rgba(255,125,146,.14);
+    --chip-ink:#0d0f18;
+    --input-bg:#10131f;
+  }
+  [data-theme="light"]{
+    --bg:#eef1f8;
+    --bg-grad-1:#e3e8fb;
+    --bg-grad-2:#eef1f8;
+    --panel:#ffffff;
+    --card:#ffffff;
+    --card-2:#f4f6fc;
+    --border:rgba(20,28,56,.10);
+    --border-strong:rgba(20,28,56,.18);
+    --text:#1a2138;
+    --text-dim:#5b6485;
+    --text-faint:#8b93ab;
+    --accent:#e0a32f;
+    --accent-ink:#fff;
+    --pos:#0f9d63;
+    --pos-bg:rgba(15,157,99,.12);
+    --neg:#dc4b63;
+    --neg-bg:rgba(220,75,99,.10);
+    --chip-ink:#10131f;
+    --input-bg:#f4f6fc;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--font-body);
+    background:
+      radial-gradient(1100px 600px at 80% -10%, var(--bg-grad-1), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    transition:background var(--t), color var(--t);
+    padding-bottom:48px;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:20px 16px 0}
+
+  /* Header */
+  header.app{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{
+    width:46px;height:46px;border-radius:14px;flex:none;
+    background:linear-gradient(135deg,var(--accent),#ff9e8a);
+    display:grid;place-items:center;color:#241a06;font-weight:800;
+    font-family:var(--font-display);box-shadow:0 8px 24px -8px rgba(244,198,106,.5);
+  }
+  .brand h1{font-family:var(--font-display);font-size:1.42rem;margin:0;letter-spacing:-.02em;line-height:1.05}
+  .brand h1 b{color:var(--accent)}
+  .brand p{margin:2px 0 0;font-size:.78rem;color:var(--text-dim);letter-spacing:.01em}
+  .head-tools{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .selectish, .icon-btn{
+    background:var(--card);border:1px solid var(--border);color:var(--text);
+    border-radius:12px;height:40px;cursor:pointer;transition:var(--t);font-family:var(--font-body);
+  }
+  .icon-btn{width:40px;display:grid;place-items:center}
+  .icon-btn:hover,.selectish:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+  .selectish{padding:0 12px;font-size:.82rem;font-weight:600}
+  .selectish select{background:transparent;border:0;color:var(--text);font:inherit;outline:none;cursor:pointer}
+
+  /* Tabs */
+  .tabs{
+    display:flex;background:var(--panel);border:1px solid var(--border);
+    border-radius:16px;padding:5px;gap:5px;margin-bottom:18px;position:sticky;top:10px;z-index:20;
+    backdrop-filter:blur(8px);
+  }
+  .tab{
+    flex:1;border:0;background:transparent;color:var(--text-dim);
+    padding:11px 10px;border-radius:12px;font:600 .92rem/1 var(--font-body);
+    cursor:pointer;transition:var(--t);display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .tab.active{background:var(--card-2);color:var(--text);box-shadow:var(--shadow)}
+  .tab .count{font-size:.72rem;background:var(--accent);color:var(--accent-ink);border-radius:20px;padding:1px 7px;font-weight:700}
+
+  .panel-page{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px;margin-bottom:16px;box-shadow:var(--shadow);
+  }
+  .card h2{font-family:var(--font-display);font-size:1.02rem;margin:0 0 2px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+  .card .sub{color:var(--text-dim);font-size:.8rem;margin:0 0 16px}
+
+  /* Mode segmented */
+  .seg{display:flex;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--text-dim);padding:9px;border-radius:9px;font:600 .84rem var(--font-body);cursor:pointer;transition:var(--t);display:flex;gap:7px;align-items:center;justify-content:center}
+  .seg button.on{background:var(--card);color:var(--text);box-shadow:0 4px 14px -6px rgba(0,0,0,.4)}
+
+  label.fld{display:block;margin-bottom:14px}
+  .fld > span{display:block;font-size:.76rem;font-weight:600;color:var(--text-dim);margin-bottom:7px;letter-spacing:.02em}
+  input[type=text], input[type=number]{
+    width:100%;background:var(--input-bg);border:1px solid var(--border);color:var(--text);
+    border-radius:var(--radius-sm);padding:12px 13px;font:500 .95rem var(--font-body);transition:var(--t);
+  }
+  input::placeholder{color:var(--text-faint)}
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(244,198,106,.18)}
+  .row{display:flex;gap:12px}
+  .row > *{flex:1}
+  .amt-grp{display:flex;gap:0}
+  .amt-grp input{border-top-right-radius:0;border-bottom-right-radius:0;border-right:0}
+  .amt-grp select{
+    background:var(--input-bg);border:1px solid var(--border);color:var(--text);
+    border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0 10px;font:600 .85rem var(--font-body);cursor:pointer;outline:none;
+  }
+
+  /* Custom dropdown (payer) */
+  .dd{position:relative}
+  .dd-btn{
+    width:100%;display:flex;align-items:center;gap:10px;background:var(--input-bg);
+    border:1px solid var(--border);color:var(--text);border-radius:var(--radius-sm);
+    padding:10px 13px;cursor:pointer;font:600 .92rem var(--font-body);transition:var(--t);
+  }
+  .dd-btn:hover{border-color:var(--border-strong)}
+  .dd-btn .chev{margin-left:auto;color:var(--text-faint);transition:transform var(--t)}
+  .dd.open .dd-btn .chev{transform:rotate(180deg)}
+  .dd-menu{
+    position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);
+    border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:6px;z-index:40;
+    box-shadow:var(--shadow);display:none;animation:fade .18s ease;
+  }
+  .dd.open .dd-menu{display:block}
+  .dd-opt{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;transition:var(--t);font-weight:600;font-size:.9rem}
+  .dd-opt:hover{background:var(--card-2)}
+
+  .dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .av{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 .7rem var(--font-body);color:var(--chip-ink);flex:none}
+
+  /* Beneficiary chips */
+  .bens{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  @media(max-width:520px){.bens{grid-template-columns:repeat(2,1fr)}}
+  .ben{
+    border:1px solid var(--border);background:var(--input-bg);border-radius:var(--radius-sm);
+    padding:11px 8px 9px;text-align:center;cursor:pointer;transition:var(--t);position:relative;user-select:none;
+  }
+  .ben .av{margin:0 auto 6px;opacity:.5;transition:var(--t)}
+  .ben .nm{font-size:.8rem;font-weight:600;color:var(--text-dim);transition:var(--t)}
+  .ben .tick{position:absolute;top:6px;right:6px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.5);transition:var(--t)}
+  .ben.on{border-color:transparent}
+  .ben.on .av{opacity:1}
+  .ben.on .nm{color:var(--text)}
+  .ben.on .tick{opacity:1;transform:scale(1)}
+
+  .btn-row{display:flex;gap:10px;align-items:center;margin-top:4px}
+  .link-btn{background:none;border:0;color:var(--accent);font:600 .8rem var(--font-body);cursor:pointer;padding:6px;border-radius:8px;transition:var(--t)}
+  .link-btn:hover{background:var(--card-2)}
+
+  .btn-primary{
+    width:100%;border:0;border-radius:14px;padding:13px;cursor:pointer;margin-top:6px;
+    background:linear-gradient(135deg,var(--accent),#ffb27e);color:var(--accent-ink);
+    font:700 .98rem var(--font-display);display:flex;align-items:center;justify-content:center;gap:9px;
+    transition:var(--t);box-shadow:0 10px 26px -10px rgba(244,198,106,.55);
+  }
+  .btn-primary:hover{transform:translateY(-2px);filter:brightness(1.04)}
+  .btn-primary:active{transform:translateY(0)}
+
+  /* Expense list */
+  .empty{text-align:center;color:var(--text-faint);padding:34px 10px;font-size:.9rem}
+  .item{
+    display:flex;align-items:center;gap:13px;padding:13px;border:1px solid var(--border);
+    background:var(--card-2);border-radius:var(--radius-sm);margin-bottom:10px;
+  }
+  .item.enter{animation:pop .42s cubic-bezier(.34,1.4,.5,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+  .item.exit{animation:out .22s ease forwards}
+  @keyframes out{to{opacity:0;transform:translateX(28px);height:0;margin:0;padding-top:0;padding-bottom:0}}
+  .item .body{min-width:0;flex:1}
+  .item .ttl{font-weight:600;font-size:.94rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tag-cash{font-size:.64rem;font-weight:700;letter-spacing:.04em;background:var(--c-kasa);color:var(--chip-ink);padding:2px 7px;border-radius:6px}
+  .item .meta{font-size:.76rem;color:var(--text-dim);margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:20px;color:var(--chip-ink)}
+  .mini-bens{display:inline-flex;gap:3px;align-items:center}
+  .mini{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;font:700 .58rem var(--font-body);color:var(--chip-ink)}
+  .price{text-align:right;flex:none}
+  .price b{font-family:var(--font-display);font-size:1.02rem;font-weight:600}
+  .price small{display:block;color:var(--text-faint);font-size:.7rem;margin-top:2px}
+  .del{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-faint);cursor:pointer;display:grid;place-items:center;transition:var(--t)}
+  .del:hover{color:var(--neg);border-color:var(--neg);background:var(--neg-bg)}
+
+  /* Summary */
+  .totstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .tot{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px}
+  .tot small{color:var(--text-dim);font-size:.72rem;font-weight:600}
+  .tot b{display:block;font-family:var(--font-display);font-size:1.15rem;margin-top:4px;letter-spacing:-.01em}
+
+  .pcard{padding:14px;border:1px solid var(--border);background:var(--card-2);border-radius:var(--radius-sm);margin-bottom:11px}
+  .pcard .top{display:flex;align-items:center;gap:11px}
+  .pcard .nm{font-weight:700;font-size:.96rem}
+  .status{margin-left:auto;font-size:.74rem;font-weight:700;padding:4px 11px;border-radius:20px}
+  .status.pos{color:var(--pos);background:var(--pos-bg)}
+  .status.neg{color:var(--neg);background:var(--neg-bg)}
+  .status.zero{color:var(--text-dim);background:var(--input-bg)}
+  .pcard .nums{display:flex;gap:18px;margin:10px 0 11px;font-size:.78rem;color:var(--text-dim)}
+  .pcard .nums b{color:var(--text);font-weight:600;font-family:var(--font-display)}
+  .bar{height:8px;background:var(--input-bg);border-radius:20px;position:relative;overflow:hidden}
+  .bar .mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border-strong)}
+  .bar .fill{position:absolute;top:0;bottom:0;border-radius:20px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .bar .fill.pos{left:50%;background:linear-gradient(90deg,var(--pos),transparent 140%)}
+  .bar .fill.neg{right:50%;background:linear-gradient(270deg,var(--neg),transparent 140%)}
+
+  /* Settlement */
+  .settle{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card-2);margin-bottom:10px}
+  .settle .who{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.86rem}
+  .settle .arr{flex:1;display:flex;align-items:center;gap:6px;color:var(--text-faint);min-width:30px}
+  .settle .arr .line{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--border-strong) 0 5px,transparent 5px 10px)}
+  .settle .amt{font-family:var(--font-display);font-weight:700;font-size:.96rem;color:var(--accent)}
+  .settle-note{font-size:.72rem;color:var(--text-faint);margin-top:-4px;margin-bottom:12px;padding-left:2px}
+  .all-square{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px;color:var(--pos);font-weight:600}
+
+  /* Kasa explainer / rates */
+  .kasa-card{border:1px dashed var(--border-strong);background:transparent}
+  .kasa-line{display:flex;justify-content:space-between;font-size:.84rem;padding:7px 0;border-bottom:1px solid var(--border)}
+  .kasa-line:last-child{border-bottom:0}
+  .kasa-line b{font-family:var(--font-display)}
+  details.rates{margin-bottom:16px}
+  details.rates summary{cursor:pointer;list-style:none;font:600 .85rem var(--font-body);color:var(--text-dim);padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);display:flex;align-items:center;gap:9px}
+  details.rates summary::-webkit-details-marker{display:none}
+  details[open].rates summary{border-radius:var(--radius-sm) var(--radius-sm) 0 0;border-bottom:0}
+  .rates-body{border:1px solid var(--border);border-top:0;border-radius:0 0 var(--radius-sm) var(--radius-sm);padding:14px 16px;background:var(--card)}
+  .rate-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:.86rem}
+  .rate-row span{width:120px;color:var(--text-dim)}
+  .rate-row input{max-width:130px;padding:8px 10px}
+  .rate-hint{font-size:.72rem;color:var(--text-faint);margin-top:6px}
+
+  .hide{display:none!important}
+  .foot{text-align:center;color:var(--text-faint);font-size:.74rem;margin-top:24px;line-height:1.6}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app">
+    <div class="brand">
+      <div class="logo">₺</div>
+      <div>
+        <h1>Para<b>Sıla</b></h1>
+        <p>Meksika 2026 · gruptaki herkes ödeşsin</p>
+      </div>
+    </div>
+    <div class="head-tools">
+      <div class="selectish" title="Özet para birimi">
+        <select id="baseCur" aria-label="Özet para birimi"></select>
+      </div>
+      <button class="icon-btn" id="themeBtn" aria-label="Tema değiştir"></button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="add" role="tab">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h12"/></svg>
+      Harcamalar <span class="count" id="cnt">0</span>
+    </button>
+    <button class="tab" data-tab="sum" role="tab">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+      Borç Özeti
+    </button>
+  </nav>
+
+  <!-- ============ PAGE 1 ============ -->
+  <section id="page-add" class="panel-page">
+    <div class="card">
+      <div class="seg" id="modeSeg">
+        <button data-mode="expense" class="on">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16v13H4zM4 7l2-3h12l2 3M9 12h6"/></svg>
+          Ortak harcama
+        </button>
+        <button data-mode="contribution">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h20v11H2zM2 11h20M16 14.5h2"/></svg>
+          Kasaya nakit ekle
+        </button>
+      </div>
+
+      <h2 id="formTitle">Yeni harcama</h2>
+      <p class="sub" id="formSub">Tutarı kim ödedi, kimler faydalandı?</p>
+
+      <label class="fld">
+        <span>Harcama adı</span>
+        <input type="text" id="fName" placeholder="ör. Taco akşam yemeği" />
+      </label>
+
+      <div class="row">
+        <label class="fld">
+          <span>Tutar</span>
+          <div class="amt-grp">
+            <input type="number" id="fAmount" placeholder="0" min="0" step="0.01" inputmode="decimal" />
+            <select id="fCur"></select>
+          </div>
+        </label>
+        <label class="fld" id="payerWrap">
+          <span id="payerLabel">Ödeyen</span>
+          <div class="dd" id="payerDD">
+            <button type="button" class="dd-btn" id="payerBtn"></button>
+            <div class="dd-menu" id="payerMenu"></div>
+          </div>
+        </label>
+      </div>
+
+      <label class="fld" id="bensWrap">
+        <span>Faydalanan kişiler</span>
+        <div class="bens" id="bens"></div>
+        <div class="btn-row"><button type="button" class="link-btn" id="toggleAll">Tümünü kaldır</button></div>
+      </label>
+
+      <button class="btn-primary" id="addBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span id="addBtnTxt">Harcamayı ekle</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>Harcama listesi</h2>
+      <p class="sub" id="listSub">Henüz kayıt yok.</p>
+      <div id="list"></div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 2 ============ -->
+  <section id="page-sum" class="panel-page hide">
+    <div class="totstrip">
+      <div class="tot"><small>Toplam ortak harcama</small><b id="tTotal">—</b></div>
+      <div class="tot"><small>Kişi başı denge</small><b id="tAvg">—</b></div>
+      <div class="tot"><small>Gereken transfer</small><b id="tTransfers">—</b></div>
+    </div>
+
+    <details class="rates">
+      <summary>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l3-3 3 3M6 3v8M21 18l-3 3-3-3M18 21v-8"/></svg>
+        Döviz kurları (düzenlenebilir)
+      </summary>
+      <div class="rates-body" id="ratesBody"></div>
+    </details>
+
+    <div class="card">
+      <h2>Hesap özeti</h2>
+      <p class="sub">Her kişinin ödediği, faydalandığı ve net durumu.</p>
+      <div id="people"></div>
+    </div>
+
+    <div class="card kasa-card hide" id="kasaCard">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h20v11H2zM2 11h20M16 14.5h2"/></svg>
+        Ortak nakit kasa
+      </h2>
+      <p class="sub">Birinin herkes adına bozdurduğu nakit. Kasadan yapılan harcamalar buradan düşülür.</p>
+      <div id="kasaBreak"></div>
+    </div>
+
+    <div class="card">
+      <h2>Kim kime ne kadar ödemeli?</h2>
+      <p class="sub">En az sayıda transferle herkesin ödeştiği plan.</p>
+      <div id="settle"></div>
+    </div>
+  </section>
+
+  <p class="foot">
+    ParaSıla · tüm hesaplar cihazında, tarayıcı içinde yapılır.<br/>
+    İyi seyahatler ve bol gollü maçlar! ⚽
+    <span style="display:block;margin-top:12px">
+      <button class="link-btn" id="resetDemo">Örnek verilere dön</button> ·
+      <button class="link-btn" id="clearAll">Tüm verileri temizle</button>
+    </span>
+  </p>
+</div>
+
+<script>
+/* ---------- Model ---------- */
+const MEMBERS = [
+  {id:'goker',  name:'Göker',  ini:'Gk', color:'var(--c-goker)',  dative:"Göker'e"},
+  {id:'emin',   name:'Emin',   ini:'Em', color:'var(--c-emin)',   dative:"Emin'e"},
+  {id:'gokhan', name:'Gökhan', ini:'Gh', color:'var(--c-gokhan)', dative:"Gökhan'a"},
+  {id:'ozan',   name:'Ozan',   ini:'Oz', color:'var(--c-ozan)',   dative:"Ozan'a"},
+];
+const KASA = {id:'kasa', name:'Ortak Kasa', ini:'Ka', color:'var(--c-kasa)', dative:"Ortak Kasa'ya"};
+const byId = id => id==='kasa' ? KASA : MEMBERS.find(m=>m.id===id);
+
+const CURS = ['MXN','USD','EUR','TRY'];
+const CUR_SYM = {MXN:'MX$', USD:'$', EUR:'€', TRY:'₺'};
+
+// Canonical rates: how many MXN per 1 unit of currency (güncel ~Haz 2026, düzenlenebilir)
+const state = {
+  base:'MXN',
+  mxnPer:{MXN:1, USD:17.21, EUR:19.90, TRY:0.385},
+  mode:'expense',
+  form:{ payer:'goker', cur:'MXN', bens:new Set(MEMBERS.map(m=>m.id)) },
+  items:[],
+  lastAdded:null,
+};
+
+let _id = 1; const nid = () => 'x'+(_id++);
+
+/* ---------- Seed data ---------- */
+function seed(){
+  const all = MEMBERS.map(m=>m.id);
+  state.items = [
+    {id:nid(), type:'expense', name:'Havalimanı Taksi',     amount:600,  cur:'TRY', payer:'goker',  bens:[...all]},
+    {id:nid(), type:'expense', name:'Taco Akşam Yemeği',     amount:1200, cur:'TRY', payer:'emin',   bens:['goker','emin','gokhan']},
+    {id:nid(), type:'expense', name:'Müze Giriş Biletleri',  amount:800,  cur:'TRY', payer:'gokhan', bens:[...all]},
+    {id:nid(), type:'expense', name:'Araç Kiralama',         amount:3500, cur:'TRY', payer:'ozan',   bens:[...all]},
+    {id:nid(), type:'expense', name:'Sabah Kahvesi',         amount:250,  cur:'TRY', payer:'goker',  bens:['goker','gokhan']},
+    // --- nakit kasa demosu (Ozan herkes için 670$ bozdurdu) ---
+    {id:nid(), type:'contribution', name:'Ozan herkes için nakit bozdurdu', amount:670, cur:'USD', payer:'ozan', bens:['kasa']},
+    {id:nid(), type:'expense', name:'Sokak tacoları & içecek', amount:4200, cur:'MXN', payer:'kasa', bens:[...all]},
+    {id:nid(), type:'expense', name:'Pazar & hediyelik',       amount:3100, cur:'MXN', payer:'kasa', bens:[...all]},
+    {id:nid(), type:'expense', name:'Taksi & bahşiş',          amount:1450, cur:'MXN', payer:'kasa', bens:[...all]},
+  ];
+}
+
+/* ---------- Persistence (GitHub Pages'te çalışır; claude.ai önizlemesinde sessizce atlanır) ---------- */
+const STORE='parasila.v1';
+function save(){
+  try{
+    localStorage.setItem(STORE, JSON.stringify({
+      items:state.items, mxnPer:state.mxnPer, base:state.base,
+      theme:document.documentElement.getAttribute('data-theme')
+    }));
+  }catch(e){/* sandbox / gizli mod: yok say */}
+}
+function load(){
+  let data=null;
+  try{ data=JSON.parse(localStorage.getItem(STORE)||'null'); }catch(e){}
+  if(data && Array.isArray(data.items)){
+    state.items=data.items;
+    if(data.mxnPer) state.mxnPer={...state.mxnPer, ...data.mxnPer};
+    if(data.base) state.base=data.base;
+    let mx=0; state.items.forEach(it=>{const n=parseInt(String(it.id).replace(/\D/g,''))||0; if(n>mx)mx=n;});
+    _id=mx+1;
+    return data.theme||'dark';
+  }
+  seed();
+  return 'dark';
+}
+
+/* ---------- Currency helpers ---------- */
+const toBase = (amount, cur) => amount * state.mxnPer[cur] / state.mxnPer[state.base];
+const nf = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
+const fmt = (n, cur=state.base) => nf.format(Math.round(n*100)/100) + ' ' + cur;
+
+/* ---------- Core math ---------- */
+function compute(){
+  const paid={}, benefit={};
+  [...MEMBERS, KASA].forEach(m=>{paid[m.id]=0; benefit[m.id]=0;});
+  let totalShared = 0;
+
+  for(const it of state.items){
+    const amt = toBase(Number(it.amount)||0, it.cur);
+    if(it.type==='contribution'){
+      paid[it.payer]   += amt;   // kişi cebinden kasaya para koydu
+      benefit['kasa']  += amt;   // kasa bu parayı "aldı"
+    } else {
+      paid[it.payer]   += amt;
+      totalShared += amt;
+      const bs = it.bens.filter(b=>b!=='kasa');
+      if(bs.length){ const share=amt/bs.length; bs.forEach(b=>benefit[b]+=share); }
+    }
+  }
+  const net={};
+  [...MEMBERS, KASA].forEach(m=> net[m.id]=paid[m.id]-benefit[m.id]);
+  const kasaActive = Math.abs(paid['kasa'])>0.005 || Math.abs(benefit['kasa'])>0.005;
+  return {paid, benefit, net, totalShared, kasaActive};
+}
+
+// Min-cash-flow greedy settlement
+function settle(net, nodes){
+  const cred=[], deb=[];
+  nodes.forEach(id=>{
+    const v=Math.round(net[id]*100)/100;
+    if(v>0.005) cred.push({id,v});
+    else if(v<-0.005) deb.push({id,v:-v});
+  });
+  cred.sort((a,b)=>b.v-a.v); deb.sort((a,b)=>b.v-a.v);
+  const out=[]; let i=0,j=0;
+  while(i<cred.length && j<deb.length){
+    const give=Math.min(cred[i].v, deb[j].v);
+    out.push({from:deb[j].id, to:cred[i].id, amount:give});
+    cred[i].v-=give; deb[j].v-=give;
+    if(cred[i].v<0.005) i++;
+    if(deb[j].v<0.005) j++;
+  }
+  return out;
+}
+
+/* ---------- Small render helpers ---------- */
+const av = (m, cls='av') => `<span class="${cls}" style="background:${m.color}">${m.ini}</span>`;
+function memberBadge(m){
+  return `<span class="badge" style="background:${m.color}">${m.name}</span>`;
+}
+
+/* ---------- Payer dropdown ---------- */
+function payerOptions(){
+  // contribution: yalnız kişiler; expense: kişiler + Ortak Kasa
+  return state.mode==='contribution' ? MEMBERS : [...MEMBERS, KASA];
+}
+function renderPayer(){
+  const opts = payerOptions();
+  if(!opts.find(o=>o.id===state.form.payer)) state.form.payer = opts[0].id;
+  const cur = byId(state.form.payer);
+  document.getElementById('payerBtn').innerHTML =
+    `${av(cur)}<span>${cur.name}</span>
+     <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>`;
+  document.getElementById('payerMenu').innerHTML = opts.map(m=>
+    `<div class="dd-opt" data-pid="${m.id}">${av(m)}<span>${m.name}</span></div>`).join('');
+}
+
+/* ---------- Beneficiary chips ---------- */
+function renderBens(){
+  const el = document.getElementById('bens');
+  el.innerHTML = MEMBERS.map(m=>{
+    const on = state.form.bens.has(m.id);
+    return `<div class="ben ${on?'on':''}" data-bid="${m.id}" style="${on?`background:rgba(124,181,255,.0);box-shadow:inset 0 0 0 1.5px ${m.color}`:''}">
+      <span class="tick" style="background:${m.color};color:var(--chip-ink)">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      </span>
+      ${av(m)}
+      <div class="nm">${m.name}</div>
+    </div>`;
+  }).join('');
+  const allOn = state.form.bens.size===MEMBERS.length;
+  document.getElementById('toggleAll').textContent = allOn ? 'Tümünü kaldır' : 'Tümünü seç';
+}
+
+/* ---------- Expense list ---------- */
+function renderList(){
+  const list = document.getElementById('list');
+  const sub = document.getElementById('listSub');
+  document.getElementById('cnt').textContent = state.items.length;
+  if(!state.items.length){
+    sub.textContent='Henüz kayıt yok.';
+    list.innerHTML = `<div class="empty">İlk harcamanı ekleyince burada görünecek.</div>`;
+    return;
+  }
+  sub.textContent = `${state.items.length} kayıt · ödeşme ikinci sekmede.`;
+  list.innerHTML = state.items.map(it=>{
+    const p = byId(it.payer);
+    const base = toBase(Number(it.amount)||0, it.cur);
+    const conv = it.cur!==state.base ? `<small>≈ ${fmt(base)}</small>` : '';
+    const enter = it.id===state.lastAdded ? 'enter' : '';
+    if(it.type==='contribution'){
+      return `<div class="item ${enter}" data-row="${it.id}">
+        <div class="body">
+          <div class="ttl">${it.name} <span class="tag-cash">KASAYA</span></div>
+          <div class="meta">${memberBadge(p)} <span>→ ortak kasaya yatırdı</span></div>
+        </div>
+        <div class="price"><b>${fmt(Number(it.amount), it.cur)}</b>${conv}</div>
+        <button class="del" data-del="${it.id}" aria-label="Sil">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+        </button></div>`;
+    }
+    const bs = it.bens.filter(b=>b!=='kasa');
+    const allFour = bs.length===MEMBERS.length;
+    const benHtml = allFour
+      ? `<span>herkes</span>`
+      : `<span class="mini-bens">${bs.map(b=>{const m=byId(b);return `<span class="mini" style="background:${m.color}" title="${m.name}">${m.ini}</span>`;}).join('')}</span>`;
+    const cashTag = it.payer==='kasa' ? `<span class="tag-cash">NAKİT</span>` : '';
+    return `<div class="item ${enter}" data-row="${it.id}">
+      <div class="body">
+        <div class="ttl">${it.name} ${cashTag}</div>
+        <div class="meta">${memberBadge(p)} <span>·</span> ${benHtml}</div>
+      </div>
+      <div class="price"><b>${fmt(Number(it.amount), it.cur)}</b>${conv}</div>
+      <button class="del" data-del="${it.id}" aria-label="Sil">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+      </button></div>`;
+  }).join('');
+  state.lastAdded=null;
+}
+
+/* ---------- Summary ---------- */
+function renderSummary(){
+  const {paid, benefit, net, totalShared, kasaActive} = compute();
+
+  document.getElementById('tTotal').textContent = fmt(totalShared);
+  document.getElementById('tAvg').textContent = fmt(totalShared/MEMBERS.length);
+
+  // people cards
+  const nodes = kasaActive ? [...MEMBERS, KASA] : MEMBERS;
+  const maxAbs = Math.max(0.01, ...nodes.map(m=>Math.abs(net[m.id])));
+  document.getElementById('people').innerHTML = nodes.map(m=>{
+    const n = net[m.id];
+    const pos = n>0.005, neg = n<-0.005;
+    const label = pos?'Alacaklı': neg?'Borçlu':'Ödeşti';
+    const cls = pos?'pos': neg?'neg':'zero';
+    const w = Math.abs(n)/maxAbs*50;
+    const fill = pos? `<div class="fill pos" style="width:${w}%"></div>`
+              : neg? `<div class="fill neg" style="width:${w}%"></div>` : '';
+    return `<div class="pcard">
+      <div class="top">${av(m)}<span class="nm">${m.name}</span>
+        <span class="status ${cls}">${label} ${(pos||neg)?fmt(Math.abs(n)):''}</span></div>
+      <div class="nums">
+        <div>Ödediği <b>${fmt(paid[m.id])}</b></div>
+        <div>Faydalandığı <b>${fmt(benefit[m.id])}</b></div>
+      </div>
+      <div class="bar"><div class="mid"></div>${fill}</div>
+    </div>`;
+  }).join('');
+
+  // kasa breakdown
+  const kc = document.getElementById('kasaCard');
+  if(kasaActive){
+    kc.classList.remove('hide');
+    const contributed = benefit['kasa'];
+    const spent = paid['kasa'];
+    const remain = contributed - spent;
+    const remTxt = remain>0.005
+      ? `<span style="color:var(--pos)">${fmt(remain)} (sahibine iade)</span>`
+      : remain<-0.005 ? `<span style="color:var(--neg)">${fmt(-remain)} açık</span>`
+      : `<span style="color:var(--text-dim)">tam denk</span>`;
+    document.getElementById('kasaBreak').innerHTML = `
+      <div class="kasa-line"><span>Kasaya konan nakit</span><b>${fmt(contributed)}</b></div>
+      <div class="kasa-line"><span>Kasadan yapılan harcama</span><b>${fmt(spent)}</b></div>
+      <div class="kasa-line"><span>Kasada kalan</span><b>${remTxt}</b></div>`;
+  } else kc.classList.add('hide');
+
+  // settlement
+  const transfers = settle(net, nodes.map(m=>m.id));
+  document.getElementById('tTransfers').textContent = transfers.length ? transfers.length+' adet' : '0';
+  const se = document.getElementById('settle');
+  if(!transfers.length){
+    se.innerHTML = `<div class="all-square">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+      Herkes ödeşti, kimsenin kimseye borcu yok.</div>`;
+  } else {
+    se.innerHTML = transfers.map(t=>{
+      const f=byId(t.from), to=byId(t.to);
+      const kasaInv = f.id==='kasa'||to.id==='kasa';
+      const note = f.id==='kasa' ? `<div class="settle-note">Kasadaki nakitten ödenir (parayı tutan kişi verir).</div>`
+                 : to.id==='kasa' ? `<div class="settle-note">Kasaya geri konur.</div>` : '';
+      return `<div class="settle">
+        <span class="who">${av(f)} ${f.name}</span>
+        <span class="arr"><span class="line"></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <span class="who">${av(to)} ${to.name}</span>
+        <span class="amt">${fmt(t.amount)}</span>
+      </div>${note}`;
+    }).join('');
+  }
+}
+
+/* ---------- Rates editor ---------- */
+function renderRates(){
+  const body = document.getElementById('ratesBody');
+  body.innerHTML = CURS.map(c=>{
+    if(c===state.base) return `<div class="rate-row"><span>1 ${c}</span><b style="color:var(--accent)">temel birim</b></div>`;
+    // display rate: how many BASE per 1 unit of c
+    const val = state.mxnPer[c]/state.mxnPer[state.base];
+    return `<div class="rate-row"><span>1 ${c} =</span>
+      <input type="number" step="0.0001" min="0" data-rate="${c}" value="${(Math.round(val*10000)/10000)}"/>
+      <span style="width:auto;color:var(--text-dim)">${state.base}</span></div>`;
+  }).join('') + `<div class="rate-hint">Güncel yaklaşık değerler (Haz 2026). Grubunuzun bozdurduğu gerçek kuru girerseniz hesap birebir tutar.</div>`;
+}
+
+/* ---------- Render everything ---------- */
+function renderForm(){
+  const contrib = state.mode==='contribution';
+  document.getElementById('formTitle').textContent = contrib ? 'Kasaya nakit ekle' : 'Yeni harcama';
+  document.getElementById('formSub').textContent = contrib
+    ? 'Biri herkes adına nakit bozdurdu; o parayı kasaya yaz.'
+    : 'Tutarı kim ödedi, kimler faydalandı?';
+  document.getElementById('payerLabel').textContent = contrib ? 'Parayı koyan' : 'Ödeyen';
+  document.getElementById('addBtnTxt').textContent = contrib ? 'Kasaya ekle' : 'Harcamayı ekle';
+  document.getElementById('bensWrap').classList.toggle('hide', contrib);
+  document.getElementById('fName').placeholder = contrib ? 'ör. Ozan herkes için bozdurdu' : 'ör. Taco akşam yemeği';
+  renderPayer();
+  renderBens();
+}
+function renderAll(){ renderList(); renderSummary(); }
+
+/* ---------- Add / delete ---------- */
+function addItem(){
+  const name = document.getElementById('fName').value.trim();
+  const amount = parseFloat(document.getElementById('fAmount').value);
+  const cur = document.getElementById('fCur').value;
+  if(!amount || amount<=0){ flash('fAmount'); return; }
+  if(state.mode==='contribution'){
+    state.items.push({id:nid(), type:'contribution', name:name||'Kasaya nakit', amount, cur, payer:state.form.payer, bens:['kasa']});
+  } else {
+    if(state.form.bens.size===0){ flash('bens'); return; }
+    state.items.push({id:nid(), type:'expense', name:name||'Harcama', amount, cur, payer:state.form.payer, bens:[...state.form.bens]});
+  }
+  state.lastAdded = state.items[state.items.length-1].id;
+  document.getElementById('fName').value='';
+  document.getElementById('fAmount').value='';
+  save();
+  renderAll();
+}
+function delItem(id){
+  const row = document.querySelector(`[data-row="${id}"]`);
+  if(row){ row.classList.add('exit'); }
+  setTimeout(()=>{ state.items = state.items.filter(i=>i.id!==id); save(); renderAll(); }, 200);
+}
+function flash(id){
+  const el=document.getElementById(id);
+  el.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260});
+}
+
+/* ---------- Wiring ---------- */
+function init(){
+  const savedTheme = load();
+
+  // base + currency selects
+  const baseSel = document.getElementById('baseCur');
+  baseSel.innerHTML = CURS.map(c=>`<option value="${c}">Özet: ${c}</option>`).join('');
+  baseSel.value = state.base;
+  const fCur = document.getElementById('fCur');
+  fCur.innerHTML = CURS.map(c=>`<option value="${c}">${c}</option>`).join('');
+  fCur.value = state.form.cur;
+
+  baseSel.onchange = e=>{ state.base=e.target.value; renderRates(); save(); renderAll(); };
+  fCur.onchange = e=> state.form.cur=e.target.value;
+
+  // theme
+  const themeBtn=document.getElementById('themeBtn');
+  const setTheme=t=>{
+    document.documentElement.setAttribute('data-theme',t);
+    themeBtn.innerHTML = t==='dark'
+      ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>`
+      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>`;
+  };
+  setTheme(savedTheme);
+  themeBtn.onclick=()=>{ setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'); save(); };
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    const isAdd = t.dataset.tab==='add';
+    document.getElementById('page-add').classList.toggle('hide', !isAdd);
+    document.getElementById('page-sum').classList.toggle('hide', isAdd);
+    if(!isAdd) renderSummary();
+  });
+
+  // mode segmented
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); state.mode=b.dataset.mode; renderForm();
+  });
+
+  // payer dropdown
+  const dd=document.getElementById('payerDD');
+  document.getElementById('payerBtn').onclick=e=>{e.stopPropagation();dd.classList.toggle('open');};
+  document.getElementById('payerMenu').onclick=e=>{
+    const o=e.target.closest('.dd-opt'); if(!o)return;
+    state.form.payer=o.dataset.pid; dd.classList.remove('open'); renderPayer();
+  };
+  document.addEventListener('click',()=>dd.classList.remove('open'));
+
+  // beneficiaries
+  document.getElementById('bens').onclick=e=>{
+    const c=e.target.closest('.ben'); if(!c)return;
+    const id=c.dataset.bid;
+    state.form.bens.has(id)?state.form.bens.delete(id):state.form.bens.add(id);
+    renderBens();
+  };
+  document.getElementById('toggleAll').onclick=()=>{
+    if(state.form.bens.size===MEMBERS.length) state.form.bens.clear();
+    else state.form.bens=new Set(MEMBERS.map(m=>m.id));
+    renderBens();
+  };
+
+  // list delete (delegated)
+  document.getElementById('list').onclick=e=>{
+    const d=e.target.closest('.del'); if(d) delItem(d.dataset.del);
+  };
+
+  // rates editor (delegated)
+  document.getElementById('ratesBody').addEventListener('input',e=>{
+    const inp=e.target.closest('[data-rate]'); if(!inp)return;
+    const c=inp.dataset.rate; const v=parseFloat(inp.value);
+    if(v>0){ state.mxnPer[c]=v*state.mxnPer[state.base]; save(); renderAll(); }
+  });
+
+  // add
+  document.getElementById('addBtn').onclick=addItem;
+  document.getElementById('fAmount').addEventListener('keydown',e=>{if(e.key==='Enter')addItem();});
+
+  // reset / clear
+  document.getElementById('resetDemo').onclick=()=>{
+    if(confirm('Tüm kayıtlar silinip örnek verilere dönülecek. Emin misin?')){
+      _id=1; seed(); save(); renderAll();
+    }
+  };
+  document.getElementById('clearAll').onclick=()=>{
+    if(confirm('Tüm harcamalar silinecek (boş liste). Emin misin?')){
+      state.items=[]; save(); renderAll();
+    }
+  };
+
+  renderForm();
+  renderRates();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
